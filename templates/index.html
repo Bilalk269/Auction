@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Auctions</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"/>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav class="navbar navbar-light bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand">Auction Scraper</a>
+    <div>
+      <a href="/logout" class="btn btn-outline-secondary btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <input id="searchBox" class="form-control" placeholder="Search name, address or case number">
+    </div>
+    <div class="col-md-3">
+      <input id="minPrice" class="form-control" placeholder="Min price">
+    </div>
+    <div class="col-md-3">
+      <input id="maxPrice" class="form-control" placeholder="Max price">
+    </div>
+  </div>
+
+  <table id="auctions" class="display" style="width:100%">
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Address</th><th>Parcel</th><th>Case</th><th>Current Bid</th><th>Final Price</th><th>State</th><th>Source</th><th>Scraped At</th>
+      </tr>
+    </thead>
+  </table>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script>
+$(document).ready(function(){
+  var table = $('#auctions').DataTable({
+    ajax: {
+      url: '/api/auctions',
+      dataSrc: 'rows'
+    },
+    columns: [
+      {data:'id'}, {data:'person_name'}, {data:'address'}, {data:'parcel_id'}, {data:'case_number'},
+      {data:'current_bid'}, {data:'final_price'}, {data:'state_name'}, {data:'source_url'},{data:'scraped_at'}
+    ],
+    pageLength: 25
+  });
+
+  $('#searchBox').on('keyup', function(){
+    table.search(this.value).draw();
+  });
+  $('#minPrice, #maxPrice').on('change', function(){
+    var min = parseFloat($('#minPrice').val()) || '';
+    var max = parseFloat($('#maxPrice').val()) || '';
+    table.ajax.url('/api/auctions?min_price=' + min + '&max_price=' + max).load();
+  });
+});
+</script>
+</body>
+</html>

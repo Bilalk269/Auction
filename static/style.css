@@ -1,0 +1,2 @@
+body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+.dataTables_wrapper .dataTables_filter { display: none; } /* hide default filter since we have a search box */
